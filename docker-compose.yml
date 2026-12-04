@@ -1,6 +1,6 @@
 services:
 
-  # Our PostgreSQL database.
+  # PostgreSQL database
   db:
     image: postgres:16-alpine
 
@@ -11,14 +11,16 @@ services:
       APP_DB_USER: ${APP_DB_USER}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}
 
-    # Saves our data and initializes the database.
+    # Saves our database data and loads the SQL files
+    # when the database is created for the first time.
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/permissions.sh:/docker-entrypoint-initdb.d/03-permissions.sh:ro
 
-    # Checks if PostgreSQL is ready for connections.
+    # Checks if PostgreSQL is ready before
+    # starting our backend.
     healthcheck:
       test:
         [
@@ -29,34 +31,42 @@ services:
       timeout: 5s
       retries: 10
 
-  # Our Express and TypeScript backend.
+  # Node.js, Express and TypeScript backend
   server:
     build: ./server
 
-    # Express connects using the restricted account,
-    # not the database administrator account.
     environment:
       DB_HOST: db
       DB_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB}
+
+      # We use the restricted database account
+      # so our application does not have admin rights.
       POSTGRES_USER: ${APP_DB_USER}
       POSTGRES_PASSWORD: ${APP_DB_PASSWORD}
+
       PORT: 3000
+
+      # Used to create and verify login tokens.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+
+      # Allows our frontend to communicate with the API.
+      CLIENT_URL: http://localhost:5173
 
     ports:
       - "127.0.0.1:3000:3000"
 
-    # Allows us to edit our code during development.
+    # Allows us to change our code without
+    # rebuilding the Docker image every time.
     volumes:
       - ./server:/app
       - server_node_modules:/app/node_modules
 
-    # Waits until the database is ready.
     depends_on:
       db:
         condition: service_healthy
 
-  # Our React and TypeScript frontend.
+  # React and TypeScript frontend
   client:
     build: ./client
 
@@ -70,7 +80,8 @@ services:
     depends_on:
       - server
 
-# Named volumes keep data outside the containers.
+# Named volumes keep our data and dependencies
+# separate from the container lifecycle.
 volumes:
   postgres_data:
   server_node_modules:

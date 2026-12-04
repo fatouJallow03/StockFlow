@@ -2,6 +2,7 @@ import express, { type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import pool from "./config/db.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -14,8 +15,17 @@ const PORT = Number(process.env.PORT || 3000);
  * express.json allows us to receive JSON data in requests.
  */
 app.use(helmet());
-app.use(cors({ origin: "http://localhost:5173" }));
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  })
+);
+
 app.use(express.json());
+
+// Registers our authentication routes.
+app.use("/api/auth", authRoutes);
 
 /**
  * Checks if our Express server is running.
@@ -28,12 +38,6 @@ app.get("/", (req: Request, res: Response) => {
 
 /**
  * Checks if our backend can connect to PostgreSQL.
- *
- * We use SELECT 1 because we only want to test the
- * connection without retrieving any actual data.
- *
- * If the connection fails, we return status code 503
- * to show that the service is unavailable.
  */
 app.get("/api/health", async (req: Request, res: Response) => {
   try {
