@@ -1,0 +1,8 @@
+// Shared variables for colors, spacing and typography.
+@use "./styles/variables";
+
+// Reusable styling rules.
+@use "./styles/mixins";
+
+// Global styling used throughout the application.
+@use "./styles/global";

@@ -1,0 +1,95 @@
+@use "variables" as v;
+
+// ==========================================
+// StockFlow - Reusable Mixins
+// ==========================================
+
+// Centers content horizontally and vertically.
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Places content on opposite sides of a container.
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Displays content vertically with shared spacing.
+@mixin flex-column($gap: v.$spacing-md) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+// Shared styling for cards throughout the application.
+@mixin card {
+  background-color: v.$color-surface;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-lg;
+  padding: v.$spacing-lg;
+  box-shadow: v.$shadow-sm;
+}
+
+// Shared styling for buttons.
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: v.$spacing-sm;
+  padding: v.$spacing-sm v.$spacing-md;
+  border: 1px solid transparent;
+  border-radius: v.$radius-md;
+  font-weight: v.$font-weight-medium;
+  transition: v.$transition-default;
+}
+
+// Shared styling for primary buttons.
+@mixin button-primary {
+  @include button-base;
+
+  background-color: v.$color-primary;
+  color: v.$color-surface;
+
+  &:hover:not(:disabled) {
+    background-color: v.$color-primary-hover;
+  }
+}
+
+// Shared styling for form inputs.
+@mixin input-base {
+  width: 100%;
+  padding: v.$spacing-sm v.$spacing-md;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-md;
+  background-color: v.$color-surface;
+  transition: v.$transition-default;
+
+  &:focus {
+    border-color: v.$color-primary;
+  }
+}
+
+// Responsive styling for tablets and larger screens.
+@mixin tablet {
+  @media (min-width: v.$breakpoint-tablet) {
+    @content;
+  }
+}
+
+// Responsive styling for desktop screens.
+@mixin desktop {
+  @media (min-width: v.$breakpoint-desktop) {
+    @content;
+  }
+}
+
+// Responsive styling for large desktop screens.
+@mixin large-desktop {
+  @media (min-width: v.$breakpoint-large) {
+    @content;
+  }
+}

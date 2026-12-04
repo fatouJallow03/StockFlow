@@ -1,0 +1,91 @@
+@use "variables" as v;
+
+// ==========================================
+// StockFlow - Global Styles
+// ==========================================
+
+// Includes padding and borders in the element's
+// total width and height.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// Default styling for the entire application.
+body {
+  margin: 0;
+  font-family: v.$font-family;
+  font-size: v.$font-size-md;
+  font-weight: v.$font-weight-normal;
+  background-color: v.$color-background;
+  color: v.$color-text;
+  line-height: 1.5;
+}
+
+// Removes default spacing so we can control it.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+// Default heading sizes.
+h1 {
+  font-size: v.$font-size-xxl;
+}
+
+h2 {
+  font-size: v.$font-size-xl;
+}
+
+h3 {
+  font-size: v.$font-size-lg;
+}
+
+// Makes form elements use our global font.
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+// Default button behavior.
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+// Default link styling.
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// Prevents images from overflowing their containers.
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+// Makes keyboard navigation visible for accessibility.
+:focus-visible {
+  outline: 2px solid v.$color-primary;
+  outline-offset: 3px;
+}
+
+// Makes our application fill the screen.
+#root {
+  min-height: 100vh;
+}

@@ -1,0 +1,77 @@
+services:
+
+  # Our PostgreSQL database.
+  db:
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+
+    # Saves our data and initializes the database.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/permissions.sh:/docker-entrypoint-initdb.d/03-permissions.sh:ro
+
+    # Checks if PostgreSQL is ready for connections.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Our Express and TypeScript backend.
+  server:
+    build: ./server
+
+    # Express connects using the restricted account,
+    # not the database administrator account.
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${APP_DB_USER}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD}
+      PORT: 3000
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    # Allows us to edit our code during development.
+    volumes:
+      - ./server:/app
+      - server_node_modules:/app/node_modules
+
+    # Waits until the database is ready.
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Our React and TypeScript frontend.
+  client:
+    build: ./client
+
+    ports:
+      - "127.0.0.1:5173:5173"
+
+    volumes:
+      - ./client:/app
+      - client_node_modules:/app/node_modules
+
+    depends_on:
+      - server
+
+# Named volumes keep data outside the containers.
+volumes:
+  postgres_data:
+  server_node_modules:
+  client_node_modules:
