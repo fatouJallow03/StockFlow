@@ -1,8 +1,13 @@
 import express, { type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
+
 import pool from "./config/db.js";
+
 import authRoutes from "./routes/auth.routes.js";
+import productRoutes from "./routes/product.routes.js";
+import lookupRoutes from "./routes/lookup.routes.js";
+import stockRoutes from "./routes/stock.routes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -24,8 +29,11 @@ app.use(
 
 app.use(express.json());
 
-// Registers our authentication routes.
+// Registers our API routes.
 app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api", lookupRoutes);
+app.use("/api/stock-movements", stockRoutes);
 
 /**
  * Checks if our Express server is running.
@@ -55,6 +63,15 @@ app.get("/api/health", async (req: Request, res: Response) => {
       database: "disconnected",
     });
   }
+});
+
+/**
+ * Returns a message when an endpoint does not exist.
+ */
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    message: "Route not found.",
+  });
 });
 
 /**
